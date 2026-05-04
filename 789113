@@ -1,0 +1,556 @@
+-- ============================================
+-- Fisch 专业助手 · 全功能开关版
+-- 作者：Lv_xar  QQ群:1018356396
+-- 版本：V3.0.5
+-- ============================================
+
+local RunService = game:GetService("RunService")
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local VirtualInputManager = game:GetService("VirtualInputManager")
+local TweenService = game:GetService("TweenService")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- ================== 防检测模块 ==================
+task.spawn(function()
+    while true do
+        local char = player.Character
+        if char then
+            local hum = char:FindFirstChild("Humanoid")
+            if hum then
+                if hum.WalkSpeed > 30 then hum.WalkSpeed = 30 end
+                if hum.JumpPower > 80 then hum.JumpPower = 80 end
+            end
+        end
+        RunService.Heartbeat:Wait()
+    end
+end)
+task.spawn(function()
+    while true do
+        task.wait(math.random(120, 300))
+        pcall(function()
+            local char = player.Character
+            if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+            local root = char.HumanoidRootPart
+            if math.random(1, 2) == 1 then
+                root.Velocity = Vector3.new(math.random(-5, 5), 0, math.random(-5, 5))
+                task.wait(0.3)
+                root.Velocity = Vector3.new(0, 0, 0)
+            else
+                char.Humanoid.Jump = true
+            end
+        end)
+    end
+end)
+
+-- ================== UI 框架 ==================
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "LvHub"
+screenGui.ResetOnSpawn = false
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+screenGui.Parent = playerGui
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 380, 0, 520)
+mainFrame.Position = UDim2.new(0.5, -190, 0.5, -260)
+mainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 22)
+mainFrame.BorderSizePixel = 0
+mainFrame.Parent = screenGui
+
+Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0, 10)
+local stroke = Instance.new("UIStroke", mainFrame)
+stroke.Color = Color3.fromRGB(60, 60, 65)
+stroke.Thickness = 1
+
+local titleBar = Instance.new("Frame")
+titleBar.Size = UDim2.new(1, 0, 0, 36)
+titleBar.BackgroundColor3 = Color3.fromRGB(28, 28, 32)
+titleBar.BorderSizePixel = 0
+titleBar.Parent = mainFrame
+
+local versionLabel = Instance.new("TextLabel")
+versionLabel.Size = UDim2.new(1, -40, 1, 0)
+versionLabel.Position = UDim2.new(0, 12, 0, 0)
+versionLabel.Text = "v3.0.5 | QQ群:1018356396"
+versionLabel.TextColor3 = Color3.fromRGB(120, 120, 140)
+versionLabel.BackgroundTransparency = 1
+versionLabel.Font = Enum.Font.Gotham
+versionLabel.TextSize = 10
+versionLabel.TextXAlignment = Enum.TextXAlignment.Left
+versionLabel.Parent = titleBar
+
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 28, 0, 28)
+closeBtn.Position = UDim2.new(1, -32, 0, 4)
+closeBtn.Text = "X"
+closeBtn.TextColor3 = Color3.fromRGB(180, 180, 180)
+closeBtn.BackgroundTransparency = 1
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.TextSize = 14
+closeBtn.Parent = titleBar
+closeBtn.MouseButton1Click:Connect(function()
+    screenGui:Destroy()
+end)
+
+local searchFrame = Instance.new("Frame")
+searchFrame.Size = UDim2.new(1, -16, 0, 30)
+searchFrame.Position = UDim2.new(0, 8, 0, 40)
+searchFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+searchFrame.BorderSizePixel = 0
+searchFrame.Parent = mainFrame
+Instance.new("UICorner", searchFrame).CornerRadius = UDim.new(0, 6)
+
+local searchIcon = Instance.new("TextLabel")
+searchIcon.Size = UDim2.new(0, 20, 1, 0)
+searchIcon.Text = "Q"
+searchIcon.TextColor3 = Color3.fromRGB(150, 150, 150)
+searchIcon.BackgroundTransparency = 1
+searchIcon.Font = Enum.Font.GothamBold
+searchIcon.TextSize = 14
+searchIcon.Parent = searchFrame
+
+local searchBox = Instance.new("TextBox")
+searchBox.Size = UDim2.new(1, -30, 1, 0)
+searchBox.Position = UDim2.new(0, 22, 0, 0)
+searchBox.PlaceholderText = "搜索功能"
+searchBox.PlaceholderColor3 = Color3.fromRGB(100, 100, 100)
+searchBox.Text = ""
+searchBox.TextColor3 = Color3.fromRGB(200, 200, 200)
+searchBox.BackgroundTransparency = 1
+searchBox.Font = Enum.Font.Gotham
+searchBox.TextSize = 13
+searchBox.Parent = searchFrame
+
+local playerInfo = Instance.new("Frame")
+playerInfo.Size = UDim2.new(1, -16, 0, 40)
+playerInfo.Position = UDim2.new(0, 8, 0, 76)
+playerInfo.BackgroundColor3 = Color3.fromRGB(26, 26, 30)
+playerInfo.BorderSizePixel = 0
+playerInfo.Parent = mainFrame
+Instance.new("UICorner", playerInfo).CornerRadius = UDim.new(0, 6)
+
+local playerNameLabel = Instance.new("TextLabel")
+playerNameLabel.Size = UDim2.new(1, -70, 0, 18)
+playerNameLabel.Position = UDim2.new(0, 10, 0, 4)
+playerNameLabel.Text = "欢迎, " .. player.Name
+playerNameLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+playerNameLabel.BackgroundTransparency = 1
+playerNameLabel.Font = Enum.Font.GothamBold
+playerNameLabel.TextSize = 13
+playerNameLabel.TextXAlignment = Enum.TextXAlignment.Left
+playerNameLabel.Parent = playerInfo
+
+local xpLabel = Instance.new("TextLabel")
+xpLabel.Size = UDim2.new(1, -70, 0, 16)
+xpLabel.Position = UDim2.new(0, 10, 0, 22)
+xpLabel.Text = "愿你的人生多一份精彩"
+xpLabel.TextColor3 = Color3.fromRGB(100, 180, 100)
+xpLabel.BackgroundTransparency = 1
+xpLabel.Font = Enum.Font.Gotham
+xpLabel.TextSize = 10
+xpLabel.TextXAlignment = Enum.TextXAlignment.Left
+xpLabel.Parent = playerInfo
+
+local viewersLabel = Instance.new("TextLabel")
+viewersLabel.Size = UDim2.new(0, 60, 0, 16)
+viewersLabel.Position = UDim2.new(1, -65, 0, 12)
+viewersLabel.Text = "1人正在看"
+viewersLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
+viewersLabel.BackgroundTransparency = 1
+viewersLabel.Font = Enum.Font.Gotham
+viewersLabel.TextSize = 10
+viewersLabel.Parent = playerInfo
+
+local tabBar = Instance.new("Frame")
+tabBar.Size = UDim2.new(1, -16, 0, 32)
+tabBar.Position = UDim2.new(0, 8, 0, 122)
+tabBar.BackgroundTransparency = 1
+tabBar.Parent = mainFrame
+
+local tabs = {}
+local pages = {}
+local tabNames = {"主页", "自动化", "物品", "传送", "网络"}
+
+for i = 1, 5 do
+    local page = Instance.new("ScrollingFrame")
+    page.Name = "Page"..i
+    page.Size = UDim2.new(1, -16, 1, -160)
+    page.Position = UDim2.new(0, 8, 0, 158)
+    page.BackgroundTransparency = 1
+    page.ScrollBarThickness = 3
+    page.ScrollBarImageColor3 = Color3.fromRGB(80, 80, 90)
+    page.Visible = (i == 1)
+    page.Parent = mainFrame
+
+    local holder = Instance.new("Frame")
+    holder.Size = UDim2.new(1, 0, 0, 0)
+    holder.BackgroundTransparency = 1
+    holder.Parent = page
+
+    local layout = Instance.new("UIListLayout")
+    layout.Padding = UDim.new(0, 6)
+    layout.Parent = holder
+
+    layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+        holder.Size = UDim2.new(1, 0, 0, layout.AbsoluteContentSize.Y + 10)
+        page.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 10)
+    end)
+
+    pages[i] = holder
+end
+
+local function setTab(index)
+    for i, tab in ipairs(tabs) do
+        if i == index then
+            tab.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+            tab.TextColor3 = Color3.fromRGB(220, 220, 220)
+        else
+            tab.BackgroundColor3 = Color3.fromRGB(30, 30, 36)
+            tab.TextColor3 = Color3.fromRGB(140, 140, 150)
+        end
+        pages[i].Parent.Visible = (i == index)
+    end
+end
+
+for i, name in ipairs(tabNames) do
+    local tab = Instance.new("TextButton")
+    tab.Size = UDim2.new(0, 60, 0, 28)
+    tab.Position = UDim2.new(0, 2 + (i-1)*64, 0, 0)
+    tab.BackgroundColor3 = Color3.fromRGB(30, 30, 36)
+    tab.BorderSizePixel = 0
+    tab.Text = name
+    tab.TextColor3 = Color3.fromRGB(140, 140, 150)
+    tab.Font = Enum.Font.GothamBold
+    tab.TextSize = 11
+    tab.AutoButtonColor = false
+    tab.Parent = tabBar
+    Instance.new("UICorner", tab).CornerRadius = UDim.new(0, 6)
+    table.insert(tabs, tab)
+    tab.MouseButton1Click:Connect(function() setTab(i) end)
+end
+setTab(1)
+
+-- 拖动逻辑
+local dragging = false
+local dragStart, startPos
+titleBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = mainFrame.Position
+    end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = input.Position - dragStart
+        local vp = workspace.CurrentCamera.ViewportSize
+        local newX = math.clamp(startPos.X.Offset + delta.X, 0, vp.X - 380)
+        local newY = math.clamp(startPos.Y.Offset + delta.Y, 0, vp.Y - 40)
+        mainFrame.Position = UDim2.new(0, newX, 0, newY)
+    end
+end)
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end
+end)
+
+-- ================== 按钮生成函数 ==================
+local function addBtn(parent, text, color, callback)
+    color = color or Color3.fromRGB(100, 160, 255)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, 0, 0, 36)
+    btn.BackgroundColor3 = Color3.fromRGB(32, 32, 38)
+    btn.BorderSizePixel = 1
+    btn.BorderColor3 = Color3.fromRGB(50, 50, 60)
+    btn.Text = "   " .. text
+    btn.TextColor3 = Color3.fromRGB(200, 200, 210)
+    btn.Font = Enum.Font.Gotham
+    btn.TextSize = 13
+    btn.TextXAlignment = Enum.TextXAlignment.Left
+    btn.AutoButtonColor = false
+    btn.Parent = parent
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+
+    local indicator = Instance.new("Frame")
+    indicator.Size = UDim2.new(0, 3, 0.7, 0)
+    indicator.Position = UDim2.new(0, 0, 0.15, 0)
+    indicator.BackgroundColor3 = color
+    indicator.BorderSizePixel = 0
+    indicator.Parent = btn
+    Instance.new("UICorner", indicator).CornerRadius = UDim.new(0, 2)
+
+    btn.MouseButton1Click:Connect(callback)
+    return btn
+end
+
+-- 每个功能一个开关按钮
+local function addToggle(parent, text, default, color, callback)
+    local active = default
+    local btn
+    local function update()
+        btn.Text = "   " .. text .. " [" .. (active and "开" or "关") .. "]"
+        btn.BorderColor3 = active and color or Color3.fromRGB(50, 50, 60)
+        btn.TextColor3 = active and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(200, 200, 210)
+    end
+    btn = addBtn(parent, text .. " [" .. (active and "开" or "关") .. "]", color, function()
+        active = not active
+        update()
+        callback(active)
+    end)
+    update()
+    return btn
+end
+
+-- ================== 核心功能 ==================
+local function findBtn(names)
+    for _, n in ipairs(names) do
+        local b = playerGui:FindFirstChild(n, true)
+        if b and b:IsA("TextButton") and b.Visible then return b end
+    end
+    return nil
+end
+
+local function click(obj)
+    if not obj or not obj.Visible then return false end
+    local x = obj.AbsolutePosition.X + obj.AbsoluteSize.X/2
+    local y = obj.AbsolutePosition.Y + obj.AbsoluteSize.Y/2
+    VirtualInputManager:SendMouseButtonEvent(x, y, 0, true, game, 1)
+    task.wait(0.02)
+    VirtualInputManager:SendMouseButtonEvent(x, y, 0, false, game, 1)
+    return true
+end
+
+local function teleport(pos)
+    local char = player.Character
+    if char and char:FindFirstChild("HumanoidRootPart") then
+        char.HumanoidRootPart.CFrame = CFrame.new(pos)
+    end
+end
+
+-- 自动功能状态
+local autoCast, autoShake = false, false
+local instantActive = false
+local autoSellActive = false
+local instantModeType = nil
+
+local function startAutoCast()
+    if autoCast then return end
+    autoCast = true
+    task.spawn(function()
+        while autoCast do
+            local b = findBtn({"Cast", "Throw", "ThrowRod"})
+            if b then click(b) end
+            task.wait(math.random(2.0, 3.5))
+        end
+    end)
+end
+local function stopAutoCast() autoCast = false end
+
+local function startAutoShake()
+    if autoShake then return end
+    autoShake = true
+    task.spawn(function()
+        while autoShake do
+            local b = findBtn({"Shake", "ShakeButton"})
+            if b then click(b) end
+            task.wait(math.random(0.08, 0.15))
+        end
+    end)
+end
+local function stopAutoShake() autoShake = false end
+
+local function stopInstant()
+    instantActive = false
+    instantModeType = nil
+end
+
+local function setInstant(mode)
+    stopInstant()
+    instantActive = true
+    instantModeType = mode
+    task.spawn(function()
+        while instantActive do
+            local bar = findBtn({"FishingBar", "ProgressBar"})
+            if bar then
+                if mode == "track" then
+                    local t = bar:FindFirstChild("Target", true)
+                    local s = bar:FindFirstChild("Slider", true)
+                    if t and s then s.Position = t.Position end
+                elseif mode == "instant" then
+                    local f = bar:FindFirstChild("Fill", true) or bar
+                    if f and f:IsA("GuiObject") then f.Size = UDim2.new(1, 0, 1, 0) end
+                elseif mode == "fullbar" then
+                    local char = player.Character
+                    if char then
+                        local rod = char:FindFirstChildOfClass("Tool")
+                        if rod then
+                            local c = rod:FindFirstChild("Control") or rod:FindFirstChild("ControlStat")
+                            if c then
+                                if c:IsA("NumberValue") then c.Value = 0.6
+                                elseif c:IsA("IntValue") then c.Value = 0.6 end
+                            end
+                        end
+                    end
+                end
+            end
+            task.wait(0.1)
+        end
+    end)
+end
+
+-- ================== 填充页面 ==================
+-- 页面1: 主页
+local p1 = pages[1]
+addBtn(p1, "回到新手村", Color3.fromRGB(100, 180, 255), function() teleport(Vector3.new(400, 135, 250)) end)
+
+addToggle(p1, "自动抛竿", false, Color3.fromRGB(100, 220, 100), function(s)
+    if s then startAutoCast() else stopAutoCast() end
+end)
+
+addToggle(p1, "自动摆动", false, Color3.fromRGB(220, 180, 100), function(s)
+    if s then startAutoShake() else stopAutoShake() end
+end)
+
+addToggle(p1, "直接秒上", false, Color3.fromRGB(255, 150, 100), function(s)
+    if s then
+        stopInstant()
+        setInstant("instant")
+    else
+        stopInstant()
+    end
+end)
+
+addToggle(p1, "全满白条 (控制0.6)", false, Color3.fromRGB(255, 130, 130), function(s)
+    if s then
+        stopInstant()
+        setInstant("fullbar")
+    else
+        stopInstant()
+    end
+end)
+
+addToggle(p1, "白条跟踪", false, Color3.fromRGB(200, 200, 100), function(s)
+    if s then
+        stopInstant()
+        setInstant("track")
+    else
+        stopInstant()
+    end
+end)
+
+addToggle(p1, "冻结角色", false, Color3.fromRGB(150, 150, 220), function(s)
+    local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+    if root then root.Anchored = s end
+end)
+
+-- 页面2: 自动化
+local p2 = pages[2]
+addToggle(p2, "自动卖鱼（循环）", false, Color3.fromRGB(100, 200, 100), function(s)
+    autoSellActive = s
+    if s then
+        task.spawn(function()
+            while autoSellActive do
+                teleport(Vector3.new(375, 135, 320))
+                task.wait(1.5)
+                local b = findBtn({"Sell", "SellFish", "SellAll"})
+                if b then
+                    click(b)
+                    task.wait(0.5)
+                    local c = findBtn({"Confirm", "Yes"})
+                    if c then click(c) end
+                end
+                task.wait(30)
+            end
+        end)
+    end
+end)
+
+addToggle(p2, "自动鉴定", false, Color3.fromRGB(180, 140, 255), function(s)
+    if s then
+        task.spawn(function()
+            teleport(Vector3.new(-4450, -600, 1875))
+            task.wait(1.5)
+            local b = findBtn({"Appraise", "Appraiser", "Evaluate"})
+            if b then click(b) end
+        end)
+    end
+end)
+
+-- 页面3: 物品
+local p3 = pages[3]
+addBtn(p3, "装备包", Color3.fromRGB(180, 150, 100), function() end)
+addBtn(p3, "寻宝", Color3.fromRGB(255, 200, 100), function() end)
+addBtn(p3, "任务书", Color3.fromRGB(100, 180, 200), function() end)
+addBtn(p3, "金雷达", Color3.fromRGB(255, 215, 0), function() end)
+addBtn(p3, "高级滑翔机", Color3.fromRGB(150, 200, 255), function() end)
+addBtn(p3, "旅行者钓竿", Color3.fromRGB(200, 200, 200), function() end)
+
+-- 页面4: 传送
+local p4 = pages[4]
+addBtn(p4, "选择事件: 无", Color3.fromRGB(100, 200, 200), function() end)
+addToggle(p4, "自动农场事件", false, Color3.fromRGB(100, 255, 180), function(s) end)
+addToggle(p4, "无事件时农场所选区域", false, Color3.fromRGB(180, 200, 100), function(s) end)
+addBtn(p4, "切换鱼竿事件", Color3.fromRGB(200, 150, 100), function() end)
+addBtn(p4, "选择鱼竿: 无", Color3.fromRGB(180, 180, 200), function() end)
+addToggle(p4, "事件生成时换竿", false, Color3.fromRGB(150, 200, 255), function(s) end)
+
+local tpData = {
+    {"新手村 (Moosewood)", Vector3.new(400, 135, 250), Color3.fromRGB(100, 180, 255)},
+    {"深渊蛇区 (The Depths)", Vector3.new(-75, -530, 1285), Color3.fromRGB(180, 100, 255)},
+    {"逆戟鲸池 (Terrapin)", Vector3.new(-95, 130, 1875), Color3.fromRGB(100, 180, 220)},
+    {"远古虎鲸池 (Ancient)", Vector3.new(6000, 200, 300), Color3.fromRGB(200, 160, 100)},
+    {"被遗忘的面纱 (Scylla)", Vector3.new(-4360, -11090, 7140), Color3.fromRGB(220, 100, 180)},
+    {"鲸鱼池", Vector3.new(5761, 131, 940), Color3.fromRGB(120, 180, 220)},
+    {"动物池 (Vertigo)", Vector3.new(-110, -515, 1040), Color3.fromRGB(100, 220, 150)},
+    {"乐高池 (Roslit)", Vector3.new(-1600, 130, 500), Color3.fromRGB(255, 220, 60)},
+    {"乐高区 (Grand Reef)", Vector3.new(-3555, 150, 510), Color3.fromRGB(255, 200, 50)},
+    {"雪顶岛 (Snowcap)", Vector3.new(2625, 135, 2370), Color3.fromRGB(200, 230, 255)},
+    {"日暮岛 (Sunstone)", Vector3.new(-870, 135, -1100), Color3.fromRGB(255, 200, 150)},
+    {"遗忘海岸 (Forsaken)", Vector3.new(-2750, 130, 1450), Color3.fromRGB(180, 150, 150)},
+    {"亚特兰蒂斯入口", Vector3.new(-4300, -580, 1800), Color3.fromRGB(100, 200, 220)},
+    {"宙斯试炼", Vector3.new(-4295, -583, 2021), Color3.fromRGB(220, 220, 100)},
+    {"波塞冬神殿", Vector3.new(-4299, -604, 1587), Color3.fromRGB(100, 150, 220)},
+    {"虚空深渊", Vector3.new(-4107, -603, 1823), Color3.fromRGB(180, 100, 200)},
+    {"沉没深渊", Vector3.new(-4606, -594, 1843), Color3.fromRGB(100, 180, 180)},
+    {"海妖池", Vector3.new(-4295, -991, 1792), Color3.fromRGB(255, 120, 120)},
+    {"哈迪斯", Vector3.new(-8649, -4243, 434), Color3.fromRGB(255, 80, 80)},
+    {"奥林匹斯终层", Vector3.new(-8649, -4243, 434), Color3.fromRGB(255, 200, 50)},
+    {"水晶湾", Vector3.new(1302, -701, 1604), Color3.fromRGB(150, 220, 255)},
+    {"地下音乐场", Vector3.new(1350, -604, 2329), Color3.fromRGB(200, 150, 255)},
+    {"荒芜深渊", Vector3.new(-800, 130, -3100), Color3.fromRGB(120, 120, 180)},
+    {"盐水池", Vector3.new(-1720, -175, -3115), Color3.fromRGB(180, 140, 200)},
+    {"北境入口", Vector3.new(-1750, 130, 3750), Color3.fromRGB(200, 230, 255)},
+    {"商人", Vector3.new(375, 135, 320), Color3.fromRGB(255, 200, 100)},
+    {"鉴定师", Vector3.new(400, 135, 250), Color3.fromRGB(200, 180, 255)},
+    {"魔法师 Merlin", Vector3.new(-931, 223, -988), Color3.fromRGB(180, 150, 255)},
+    {"附魔台", Vector3.new(1313, -805, -99), Color3.fromRGB(255, 220, 100)},
+}
+for _, d in ipairs(tpData) do
+    addBtn(p4, d[1], d[3], function() teleport(d[2]) end)
+end
+
+-- 页面5: 网络
+local p5 = pages[5]
+addBtn(p5, "加入QQ群", Color3.fromRGB(100, 140, 255), function() end)
+addBtn(p5, "保存当前设置", Color3.fromRGB(180, 180, 100), function() end)
+addBtn(p5, "消息推送设置", Color3.fromRGB(150, 200, 255), function() end)
+addBtn(p5, "通知设置", Color3.fromRGB(200, 180, 100), function() end)
+
+local bottomBar = Instance.new("Frame")
+bottomBar.Size = UDim2.new(1, -16, 0, 14)
+bottomBar.Position = UDim2.new(0, 8, 1, -18)
+bottomBar.BackgroundTransparency = 1
+bottomBar.Parent = mainFrame
+
+local bottomText = Instance.new("TextLabel")
+bottomText.Size = UDim2.new(1, 0, 1, 0)
+bottomText.Text = "Lv Hub V3.0.5 | QQ群:1018356396 | 1人正在看"
+bottomText.TextColor3 = Color3.fromRGB(120, 120, 130)
+bottomText.BackgroundTransparency = 1
+bottomText.Font = Enum.Font.Gotham
+bottomText.TextSize = 10
+bottomText.TextXAlignment = Enum.TextXAlignment.Center
+bottomText.Parent = bottomBar
+
+setTab(1)
+print("✅ Lv Hub V3.0.5 已加载 · 全功能开关版 | Lv_xar")
